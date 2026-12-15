@@ -13,7 +13,8 @@ import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { BUDGETS, PROJECT_TYPES, SITE } from "@/lib/site";
 
-const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
+const WEB3FORMS_KEY =
+  process.env.NEXT_PUBLIC_WEB3FORMS_KEY || SITE.web3formsKey;
 
 type FormState = {
   name: string;

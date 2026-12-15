@@ -2,6 +2,8 @@ export const SITE = {
   name: "InfoTec",
   email: "riverosmrc@gmail.com",
   phoneDisplay: "+51 969 965 006",
+  // Clave publica de Web3Forms: solo sirve para enviar mensajes a este correo.
+  web3formsKey: "f84a2968-6832-4b8b-bfad-dd59e3180f02",
 } as const;
 
 export const PROJECT_TYPES = [
