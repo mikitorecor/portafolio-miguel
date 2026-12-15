@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>COOPAC-DAC · Elecciones de Junta Directiva 2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b5c33'/%3E%3Crect x='6' y='23' width='20' height='3' rx='1.5' fill='%23f5b800'/%3E%3Ctext x='16' y='19' font-family='Arial' font-size='10' font-weight='bold' fill='%23fff' text-anchor='middle'%3EDAC%3C/text%3E%3C/svg%3E" />
+<meta name="description" content="Demo de sistema de votaciones en línea para elegir a la Junta Directiva de la Cooperativa de Ahorro y Crédito del Hospital Daniel A. Carrión Ltda." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --green-900: #062d1d;
+    --green-800: #08381f;
+    --green-700: #0b5c33;
+    --green-600: #0f7b43;
+    --green-500: #12934f;
+    --green-100: #ddf3e4;
+    --green-50: #f1faf4;
+    --gold: #f5b800;
+    --gold-soft: #ffd34d;
+    --gold-50: #fff8e1;
+    --ink: #10241b;
+    --muted: #5f7268;
+    --line: #dfe8e2;
+    --white: #ffffff;
+    --radius: 18px;
+    --shadow-sm: 0 1px 2px rgba(6, 45, 29, .06);
+    --shadow: 0 18px 40px -22px rgba(6, 45, 29, .45);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--green-50);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.55;
+  }
+  button { font-family: inherit; }
+  a { color: inherit; }
+
+  /* ---------- Demo bar ---------- */
+  .demo-bar {
+    background: var(--gold);
+    color: #3d2c00;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 16px;
+    text-align: center;
+    letter-spacing: .01em;
+    position: relative;
+    z-index: 60;
+  }
+  .demo-bar strong { font-weight: 800; }
+  .demo-bar button {
+    margin-left: 10px;
+    border: 1px solid rgba(61, 44, 0, .25);
+    background: rgba(255, 255, 255, .45);
+    color: #3d2c00;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .demo-bar button:hover { background: #fff; }
+
+  /* ---------- Utility ---------- */
+  .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .hidden { display: none !important; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-mark {
+    width: 44px; height: 44px; flex: 0 0 44px;
+    border-radius: 13px;
+    background: var(--green-700);
+    display: grid; place-items: center;
+    color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .04em;
+    box-shadow: inset 0 -6px 0 0 var(--gold), var(--shadow-sm);
+    padding-bottom: 4px;
+  }
+  .brand-name { font-weight: 800; font-size: 15px; line-height: 1.15; letter-spacing: -.01em; }
+  .brand-sub { font-size: 10.5px; color: var(--muted); letter-spacing: .09em; text-transform: uppercase; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--gold-50);
+    border: 1px solid #f2dfa4;
+    color: #6b5000;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase;
+    padding: 5px 11px; border-radius: 999px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-500); display: inline-block; }
+  .dot.pulse { box-shadow: 0 0 0 0 rgba(18, 147, 79, .5); animation: pulse 2.2s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(18, 147, 79, .45); }
+    70% { box-shadow: 0 0 0 9px rgba(18, 147, 79, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(18, 147, 79, 0); }
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; border-radius: 12px;
+    padding: 13px 20px;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s ease, background .2s ease, box-shadow .2s ease, border-color .2s ease;
+    text-decoration: none;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--green-600); color: #fff; box-shadow: 0 12px 26px -14px rgba(15, 123, 67, .9); }
+  .btn-primary:hover { background: var(--green-700); }
+  .btn-primary:disabled { background: #b9c9c0; box-shadow: none; cursor: not-allowed; color: #f2f6f3; }
+  .btn-gold { background: var(--gold); color: #3d2c00; }
+  .btn-gold:hover { background: var(--gold-soft); }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: #b9c9c0; background: #fbfdfb; }
+  .btn-block { width: 100%; }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ---------- Login ---------- */
+  .login {
+    min-height: calc(100vh - 37px);
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+  }
+  .login-left {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 100% at 0% 0%, #0f7b43 0%, #08381f 55%, #062d1d 100%);
+    color: #fff;
+    padding: 34px 40px 34px;
+    display: flex; flex-direction: column;
+  }
+  .login-left::after {
+    content: "";
+    position: absolute; right: -130px; bottom: -150px;
+    width: 380px; height: 380px; border-radius: 50%;
+    border: 34px solid rgba(245, 184, 0, .14);
+  }
+  .login-left::before {
+    content: "";
+    position: absolute; right: 60px; top: -90px;
+    width: 240px; height: 240px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(245, 184, 0, .22), transparent 65%);
+  }
+  .login-left .brand-name { color: #fff; }
+  .login-left .brand-sub { color: #a9c9b7; }
+  .login-copy { margin: auto 0; padding: 38px 0; position: relative; z-index: 1; }
+  .login-copy h1 {
+    font-size: clamp(28px, 3.4vw, 42px);
+    line-height: 1.1; letter-spacing: -.03em; margin: 16px 0 14px; font-weight: 800;
+  }
+  .login-copy h1 em { font-style: normal; color: var(--gold-soft); }
+  .login-copy p { color: #c6ded1; font-size: 14.5px; max-width: 44ch; margin: 0; }
+  .login-facts { display: grid; gap: 10px; margin-top: 26px; position: relative; z-index: 1; }
+  .login-fact {
+    display: flex; gap: 11px; align-items: flex-start;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 13px; padding: 11px 13px;
+    font-size: 12.5px; color: #d7e9df;
+  }
+  .login-fact svg { flex: 0 0 16px; margin-top: 2px; color: var(--gold-soft); }
+  .login-foot { font-size: 11px; color: #7fa691; position: relative; z-index: 1; }
+
+  .login-right {
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    padding: 34px 24px;
+  }
+  .login-box { width: 100%; max-width: 390px; }
+  .login-box h2 { font-size: 24px; letter-spacing: -.02em; margin: 0 0 6px; font-weight: 800; }
+  .login-box .lead { color: var(--muted); font-size: 13.5px; margin: 0 0 22px; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #33473d; }
+  .field .input-wrap { position: relative; }
+  .field input {
+    width: 100%; border: 1px solid var(--line); border-radius: 12px;
+    background: #fbfdfb; padding: 13px 44px 13px 40px;
+    font-size: 14px; font-family: inherit; color: var(--ink);
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  .field input:focus {
+    outline: none; border-color: var(--green-500); background: #fff;
+    box-shadow: 0 0 0 3px rgba(18, 147, 79, .14);
+  }
+  .field .icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #93a69b; display: flex; }
+  .field .peek {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: 0; background: none; color: #93a69b; cursor: pointer; padding: 6px; border-radius: 8px;
+    display: flex;
+  }
+  .field .peek:hover { background: #eef5f0; color: var(--green-600); }
+
+  .hint {
+    background: var(--gold-50);
+    border: 1px dashed #eccf7d;
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 11.5px;
+    color: #6b5000;
+    margin: 4px 0 16px;
+    line-height: 1.5;
+  }
+  .hint b { font-weight: 800; }
+  .hint code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: rgba(255, 255, 255, .75);
+    border: 1px solid #eddba5;
+    border-radius: 5px; padding: 1px 5px; font-size: 11px;
+  }
+  .hint .row { display: flex; gap: 6px; align-items: baseline; }
+  .hint .row + .row { margin-top: 3px; }
+
+  .error-msg {
+    display: none;
+    background: #fdeced; border: 1px solid #f6c3c7; color: #a01a25;
+    border-radius: 10px; padding: 9px 12px; font-size: 12px; margin-bottom: 12px; font-weight: 600;
+  }
+  .error-msg.show { display: block; }
+
+  .secure-note {
+    display: flex; gap: 8px; align-items: flex-start;
+    font-size: 11px; color: var(--muted); margin-top: 16px; line-height: 1.5;
+  }
+  .secure-note svg { flex: 0 0 14px; margin-top: 2px; color: var(--green-600); }
+
+  /* ---------- App shell ---------- */
+  .app-head {
+    background: #fff; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .app-head-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 20px; max-width: 1120px; margin: 0 auto;
+  }
+  .user-chip {
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 4px;
+    background: #fbfdfb;
+  }
+  .avatar {
+    width: 31px; height: 31px; border-radius: 50%;
+    background: var(--green-100); color: var(--green-700);
+    display: grid; place-items: center; font-size: 11.5px; font-weight: 800;
+  }
+  .user-meta { line-height: 1.2; padding-right: 4px; }
+  .user-meta b { display: block; font-size: 12px; font-weight: 700; }
+  .user-meta span { font-size: 10.5px; color: var(--muted); }
+  .logout {
+    border: 0; background: none; color: var(--muted); cursor: pointer;
+    font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 9px;
+  }
+  .logout:hover { background: #f2f7f3; color: var(--ink); }
+
+  .steps {
+    display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+    border-top: 1px solid var(--line); background: #fff;
+  }
+  .steps::-webkit-scrollbar { display: none; }
+  .steps-inner {
+    display: flex; gap: 4px; max-width: 1120px; margin: 0 auto; padding: 0 16px; width: 100%;
+  }
+  .step {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 12px; font-size: 12px; color: #8a9c91; font-weight: 600;
+    white-space: nowrap; border-bottom: 2px solid transparent;
+  }
+  .step .num {
+    width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+    background: #eef4ef; font-size: 10px; font-weight: 800; color: #8a9c91;
+  }
+  .step.active { color: var(--green-700); border-bottom-color: var(--green-600); }
+  .step.active .num { background: var(--green-600); color: #fff; }
+  .step.done { color: var(--green-600); }
+  .step.done .num { background: var(--green-100); color: var(--green-700); }
+
+  .page { padding: 30px 0 56px; }
+  .page-head { margin-bottom: 20px; }
+  .page-head h1 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -.025em; margin: 10px 0 6px; font-weight: 800; }
+  .page-head p { color: var(--muted); font-size: 13.5px; margin: 0; max-width: 62ch; }
+
+  .election-banner {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .election-banner div { background: #fff; padding: 13px 15px; }
+  .election-banner span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .09em; color: #93a69b; font-weight: 700; }
+  .election-banner b { font-size: 13px; font-weight: 700; }
+  .election-banner .live { color: var(--green-600); display: inline-flex; align-items: center; gap: 6px; }
+
+  .check-card { padding: 20px; }
+  .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0 20px; }
+  .check-item { background: #fbfdfb; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .check-item span { display: block; font-size: 10.5px; uppercase; letter-spacing: .08em; text-transform: uppercase; color: #93a69b; font-weight: 700; margin-bottom: 2px; }
+  .check-item b { font-size: 13.5px; font-weight: 600; }
+
+  .rules { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 9px; }
+  .rules li { display: flex; gap: 9px; font-size: 13px; color: #3c5147; }
+  .rules svg { flex: 0 0 16px; margin-top: 2px; color: var(--green-600); }
+
+  /* Candidates */
+  .candidates { display: grid; gap: 14px; }
+  .cand {
+    display: grid; grid-template-columns: 74px 1fr auto; gap: 16px; align-items: start;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 16px;
+    padding: 16px; cursor: pointer; transition: border-color .18s, box-shadow .18s, transform .18s;
+  }
+  .cand:hover { border-color: #bfd4c7; box-shadow: var(--shadow); }
+  .cand.selected { border-color: var(--green-600); box-shadow: 0 0 0 3px rgba(18, 147, 79, .13); }
+  .cand-photo {
+    width: 74px; height: 74px; border-radius: 14px;
+    display: grid; place-items: center; font-weight: 800; font-size: 22px;
+    color: var(--green-700); background: var(--green-100);
+    position: relative; overflow: hidden;
+  }
+  .cand-photo::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+    background: var(--gold);
+  }
+  .cand:nth-child(2) .cand-photo { background: #fff4cf; color: #7a5b00; }
+  .cand:nth-child(3) .cand-photo { background: #e9eef6; color: #2f4c73; }
+  .cand-body h3 { margin: 0 0 2px; font-size: 15.5px; letter-spacing: -.01em; font-weight: 800; }
+  .cand-slogan { font-size: 12px; color: var(--muted); margin-bottom: 9px; }
+  .cand-team { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cand-team span {
+    font-size: 10.5px; color: #40544a; background: #f4f8f5;
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px;
+  }
+  .cand-radio {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #c9d8cf;
+    display: grid; place-items: center; flex: 0 0 24px; margin-top: 2px; background: #fff;
+  }
+  .cand-radio::after {
+    content: ""; width: 10px; height: 10px; border-radius: 50%; background: transparent;
+  }
+  .cand.selected .cand-radio { border-color: var(--green-600); }
+  .cand.selected .cand-radio::after { background: var(--green-600); }
+
+  .vote-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; flex-wrap: wrap; }
+
+  /* Confirm */
+  .summary { display: grid; gap: 14px; }
+  .summary-plan {
+    border: 1.5px solid var(--green-600); background: var(--green-50);
+    border-radius: 16px; padding: 18px;
+  }
+  .summary-plan .tag { font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; font-weight: 800; color: var(--green-700); }
+  .summary-plan h3 { margin: 4px 0 6px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .summary-plan p { margin: 0; font-size: 13px; color: #43584d; }
+  .summary-members { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+  .summary-members div { background: #fff; border: 1px solid #cfe4d7; border-radius: 10px; padding: 8px 11px; }
+  .summary-members span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: #7d9386; font-weight: 700; }
+  .summary-members b { font-size: 12.5px; font-weight: 600; }
+
+  .confirm-check {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--gold-50); border: 1px solid #f0dca4; border-radius: 12px;
+    padding: 13px 14px; font-size: 12.5px; color: #5d4703; cursor: pointer;
+  }
+  .confirm-check input { margin-top: 3px; accent-color: var(--green-600); width: 16px; height: 16px; flex: 0 0 16px; }
+
+  /* Success */
+  .success-card { padding: 30px; text-align: center; }
+  .success-icon {
+    width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 14px;
+    background: var(--green-100); color: var(--green-600);
+    display: grid; place-items: center;
+  }
+  .success-card h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.02em; font-weight: 800; }
+  .success-card > p { margin: 0 auto 20px; max-width: 46ch; color: var(--muted); font-size: 13.5px; }
+  .receipt {
+    text-align: left; max-width: 430px; margin: 0 auto 20px;
+    border: 1px dashed #c9d8cf; border-radius: 14px; overflow: hidden; background: #fbfdfb;
+  }
+  .receipt-head { background: var(--green-900); color: #fff; padding: 10px 16px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+  .receipt-rows { padding: 4px 16px 10px; }
+  .receipt-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e7efea; font-size: 12.5px; }
+  .receipt-row:last-child { border-bottom: 0; }
+  .receipt-row span { color: var(--muted); }
+  .receipt-row b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; text-align: right; }
+
+  /* Results */
+  .results-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; }
+  .stat span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #93a69b; font-weight: 700; }
+  .stat b { display: block; font-size: 25px; letter-spacing: -.03em; font-weight: 800; margin-top: 2px; }
+  .stat small { color: var(--muted); font-size: 11px; }
+
+  .results-card { padding: 20px; }
+  .results-card h3 { margin: 0 0 3px; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+  .results-card .sub { color: var(--muted); font-size: 12px; margin: 0 0 18px; }
+  .bar-row { margin-bottom: 16px; }
+  .bar-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; margin-bottom: 6px; gap: 10px; }
+  .bar-label b { font-weight: 700; }
+  .bar-label .pct { font-weight: 800; color: var(--green-700); font-variant-numeric: tabular-nums; }
+  .bar-track { height: 12px; border-radius: 999px; background: #eef4ef; overflow: hidden; position: relative; }
+  .bar-fill {
+    height: 100%; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, var(--green-600), var(--green-500));
+    transition: width .9s cubic-bezier(.22, 1, .36, 1);
+  }
+  .bar-row.lead .bar-fill { background: linear-gradient(90deg, #d9a300, var(--gold)); }
+  .bar-meta { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+  .note-box {
+    display: flex; gap: 9px; font-size: 11.5px; color: var(--muted);
+    background: #fbfdfb; border: 1px solid var(--line); border-radius: 11px;
+    padding: 10px 12px; margin-top: 16px; line-height: 1.5;
+  }
+  .note-box svg { flex: 0 0 15px; margin-top: 1px; color: var(--green-600); }
+
+  /* Admin */
+  .admin-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; align-items: start; }
+  .admin-list { list-style: none; padding: 0; margin: 0; }
+  .admin-list li {
+    display: flex; align-items: center; gap: 10px; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid #eef4ef; font-size: 12.5px;
+  }
+  .admin-list li:last-child { border-bottom: 0; }
+  .admin-list .who { display: flex; align-items: center; gap: 9px; }
+  .admin-list .who i { width: 8px; height: 8px; border-radius: 50%; background: var(--green-500); display: block; }
+  .admin-list .who i.wait { background: var(--gold); }
+  .admin-list .who i.off { background: #cfdcd4; }
+  .state { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--green-100); color: var(--green-700); }
+  .state.wait { background: var(--gold-50); color: #7a5b00; }
+  .state.off { background: #f2f6f3; color: #7b8d82; }
+
+  .footer-demo {
+    border-top: 1px solid var(--line); background: #fff;
+    padding: 16px 20px; text-align: center; color: var(--muted); font-size: 11.5px;
+  }
+  .footer-demo b { color: var(--ink); }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px);
+    background: var(--green-900); color: #fff; padding: 11px 18px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s; z-index: 90; box-shadow: var(--shadow);
+    max-width: calc(100% - 32px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .login { grid-template-columns: 1fr; min-height: 0; }
+    .login-left { padding: 24px 22px 26px; }
+    .login-copy { padding: 26px 0 0; }
+    .login-copy h1 { font-size: 28px; }
+    .login-facts { display: none; }
+    .login-foot { display: none; }
+    .login-right { padding: 26px 20px 34px; }
+    .election-banner { grid-template-columns: 1fr 1fr; }
+    .admin-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .cand { grid-template-columns: 56px 1fr auto; gap: 12px; padding: 13px; }
+    .cand-photo { width: 56px; height: 56px; font-size: 17px; border-radius: 11px; }
+    .cand-body h3 { font-size: 14px; }
+    .cand-team span:nth-child(n+3) { display: none; }
+    .check-grid { grid-template-columns: 1fr; }
+    .summary-members { grid-template-columns: 1fr; }
+    .results-top { grid-template-columns: 1fr 1fr; }
+    .results-top .stat:first-child { grid-column: 1 / -1; }
+    .vote-actions .btn { flex: 1; }
+    .steps-inner { padding: 0 8px; }
+    .step { padding: 11px 8px; font-size: 11px; }
+    .step span.lbl-long { display: none; }
+    .user-meta { display: none; }
+    .success-card { padding: 22px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <strong>DEMO</strong> · Sistema de votaciones en línea · Datos de ejemplo
+  <button type="button" onclick="resetDemo()">Reiniciar demo</button>
+</div>
+
+<!-- ================= LOGIN ================= -->
+<section class="login" id="screenLogin">
+  <div class="login-left">
+    <div class="brand">
+      <span class="brand-mark">DAC</span>
+      <div>
+        <div class="brand-name">COOPAC-DAC</div>
+        <div class="brand-sub">Huancayo · Desde 2003</div>
+      </div>
+    </div>
+
+    <div class="login-copy">
+      <span class="eyebrow"><span class="dot pulse"></span> Proceso electoral abierto</span>
+      <h1>Elige a tu <em>Junta Directiva</em> en línea, de forma simple y segura.</h1>
+      <p>Elecciones 2026 – 2029 de la Cooperativa de Ahorro y Crédito del Hospital Daniel A. Carrión Ltda. Un socio, un voto.</p>
+    </div>
+
+    <div class="login-facts">
+      <div class="login-fact">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <div><b>Votación:</b> del 15 al 20 de diciembre de 2026</div>
+      </div>
+      <div class="login-fact">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <div><b>Padrón:</b> 1 240 socios habilitados</div>
+      </div>
+      <div class="login-fact">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <div><b>Voto secreto:</b> tu elección no se muestra a nadie</div>
+      </div>
+    </div>
+
+    <div class="login-foot">Prolongación Cuzco 1600, Huancayo · RUC 20486109867</div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-box">
+      <h2>Ingresa a votar</h2>
+      <p class="lead">Usa tu DNI y tu clave de socio para ver la cédula de votación.</p>
+
+      <div class="hint">
+        <div class="row"><b>Socio:</b> DNI <code>45678123</code> · clave <code>123456</code></div>
+        <div class="row"><b>Administrador:</b> DNI <code>20486109</code> · clave <code>admin2026</code></div>
+      </div>
+
+      <div class="error-msg" id="loginError"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="dni">DNI del socio</label>
+          <div class="input-wrap">
+            <span class="icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.6-2.3 3-2.3s2.4.7 3 2.3M15 10h4M15 14h3"/></svg>
+            </span>
+            <input id="dni" type="text" inputmode="numeric" maxlength="8" placeholder="Ej. 45678123" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="clave">Clave de socio</label>
+          <div class="input-wrap">
+            <span class="icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            </span>
+            <input id="clave" type="password" placeholder="Tu clave" autocomplete="current-password" />
+            <button class="peek" type="button" id="peekBtn" aria-label="Mostrar clave">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:6px">
+          Ingresar al sistema
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+
+      <div class="secure-note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span>Demo de portafolio. No uses datos reales: los votos se guardan solo en este navegador.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="screenApp" class="hidden">
+  <header class="app-head">
+    <div class="app-head-inner">
+      <div class="brand">
+        <span class="brand-mark" style="width:38px;height:38px;flex-basis:38px;font-size:10.5px;border-radius:11px">DAC</span>
+        <div>
+          <div class="brand-name">COOPAC-DAC</div>
+          <div class="brand-sub" id="headSub">Elecciones 2026</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="user-chip">
+          <span class="avatar" id="userAvatar">JR</span>
+          <div class="user-meta">
+            <b id="userName">Socio</b>
+            <span id="userRole">Socio habilitado</span>
+          </div>
+        </div>
+        <button class="logout" type="button" onclick="logout()">Salir</button>
+      </div>
+    </div>
+    <nav class="steps" id="stepsNav">
+      <div class="steps-inner">
+        <div class="step" data-step="1"><span class="num">1</span> Verificación</div>
+        <div class="step" data-step="2"><span class="num">2</span> Cédula de votación</div>
+        <div class="step" data-step="3"><span class="num">3</span> Confirmación</div>
+        <div class="step" data-step="4"><span class="num">4</span> Comprobante</div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="wrap">
+
+      <!-- STEP 1 -->
+      <div id="step1">
+        <div class="page-head">
+          <span class="eyebrow"><span class="dot pulse"></span> Paso 1 de 4</span>
+          <h1>Verifica tus datos</h1>
+          <p>Estos datos vienen del padrón de socios. Si algo no coincide, comunícate con la oficina antes de votar.</p>
+        </div>
+
+        <div class="election-banner">
+          <div><span>Proceso</span><b>Asamblea General 2026</b></div>
+          <div><span>Período</span><b>2026 – 2029</b></div>
+          <div><span>Vigencia</span><b>15 – 20 dic 2026</b></div>
+          <div><span>Estado</span><b class="live"><span class="dot pulse"></span> Abierta</b></div>
+        </div>
+
+        <div class="card check-card">
+          <div class="check-grid">
+            <div class="check-item"><span>Nombre y apellidos</span><b id="chkName">—</b></div>
+            <div class="check-item"><span>DNI</span><b id="chkDni">—</b></div>
+            <div class="check-item"><span>N° de socio</span><b id="chkSocio">—</b></div>
+            <div class="check-item"><span>Oficina</span><b>Huancayo</b></div>
+            <div class="check-item"><span>Estado del padrón</span><b style="color:var(--green-600)">Habilitado para votar</b></div>
+            <div class="check-item"><span>Voto registrado</span><b id="chkVote">Ninguno</b></div>
+          </div>
+
+          <ul class="rules">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              Solo puedes votar una vez. Después de emitir tu voto no se puede cambiar.
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              Eliges una sola lista para la Junta Directiva completa (presidente, vicepresidente, secretario y tesorero).
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              Al final recibes un comprobante con un código único para verificar tu participación.
+            </li>
+          </ul>
+
+          <div class="vote-actions">
+            <button class="btn btn-primary" type="button" id="startVoteBtn" onclick="goStep(2)">
+              Comenzar votación
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="step2" class="hidden">
+        <div class="page-head">
+          <span class="eyebrow"><span class="dot pulse"></span> Paso 2 de 4</span>
+          <h1>Cédula de votación</h1>
+          <p>Marca la lista que quieres para la Junta Directiva 2026 – 2029. Lee el plan de trabajo antes de elegir.</p>
+        </div>
+
+        <div class="candidates" id="candidatesList"></div>
+
+        <div class="vote-actions">
+          <button class="btn btn-ghost" type="button" onclick="goStep(1)">Volver</button>
+          <button class="btn btn-primary" type="button" id="toConfirmBtn" onclick="goStep(3)" disabled>
+            Revisar mi voto
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="step3" class="hidden">
+        <div class="page-head">
+          <span class="eyebrow"><span class="dot pulse"></span> Paso 3 de 4</span>
+          <h1>Confirma tu voto</h1>
+          <p>Revisa la lista que elegiste. Cuando emitas el voto, ya no podrás modificarlo.</p>
+        </div>
+
+        <div class="summary">
+          <div class="summary-plan" id="summaryPlan"></div>
+
+          <label class="confirm-check">
+            <input type="checkbox" id="confirmCheck" onchange="document.getElementById('emitBtn').disabled = !this.checked" />
+            <span>Confirmo que soy <b id="confirmName">el socio</b> y que esta es mi elección. Entiendo que mi voto es definitivo y secreto.</span>
+          </label>
+
+          <div class="vote-actions">
+            <button class="btn btn-ghost" type="button" onclick="goStep(2)">Cambiar mi elección</button>
+            <button class="btn btn-primary" type="button" id="emitBtn" disabled onclick="emitVote()">
+              Emitir mi voto
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div id="step4" class="hidden">
+        <div class="page-head">
+          <span class="eyebrow"><span class="dot pulse"></span> Paso 4 de 4</span>
+          <h1>Voto registrado</h1>
+          <p>Tu voto quedó guardado. Guarda tu código de comprobante.</p>
+        </div>
+        <div class="card success-card">
+          <div class="success-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+          </div>
+          <h2>¡Gracias por participar!</h2>
+          <p>Tu voto para la Junta Directiva 2026 – 2029 fue registrado correctamente. El sistema no guarda relación entre tu nombre y tu elección.</p>
+
+          <div class="receipt" id="receipt"></div>
+
+          <div class="vote-actions" style="justify-content:center">
+            <button class="btn btn-ghost" type="button" onclick="window.print()">Imprimir comprobante</button>
+            <button class="btn btn-gold" type="button" onclick="showResults()">Ver resultados parciales</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="resultsView" class="hidden">
+        <div class="page-head">
+          <span class="eyebrow"><span class="dot pulse"></span> Resultados en vivo</span>
+          <h1>Conteo parcial de votos</h1>
+          <p id="resultsSub">Datos de ejemplo de la demo. Se actualizan con cada voto registrado en este navegador.</p>
+        </div>
+
+        <div class="results-top">
+          <div class="stat">
+            <span>Participación</span>
+            <b id="statTotal">0</b>
+            <small id="statTotalSub">de 1 240 socios habilitados</small>
+          </div>
+          <div class="stat">
+            <span>Avance del conteo</span>
+            <b id="statPct">0%</b>
+            <small>Cierre: 20 de diciembre</small>
+          </div>
+          <div class="stat">
+            <span>Listas en carrera</span>
+            <b>3</b>
+            <small>Una sola vuelta</small>
+          </div>
+        </div>
+
+        <div class="card results-card">
+          <h3>Votos por lista</h3>
+          <p class="sub" id="resultsUpdated">Actualizado ahora</p>
+          <div id="bars"></div>
+          <div class="note-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <span>Esta demo simula el conteo. Gana la lista con más votos válidos; el resultado oficial lo declara el Comité Electoral.</span>
+          </div>
+          <div class="vote-actions">
+            <button class="btn btn-ghost" type="button" onclick="hideResults()">Volver a mis datos</button>
+            <button class="btn btn-primary" type="button" onclick="window.print()">Imprimir acta</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="adminView" class="hidden">
+        <div class="page-head">
+          <span class="eyebrow"><span class="dot pulse"></span> Panel del administrador</span>
+          <h1>Control del proceso electoral</h1>
+          <p>Vista del Comité Electoral: padrón, avance de participación y resultados parciales.</p>
+        </div>
+
+        <div class="results-top">
+          <div class="stat"><span>Padrón habilitado</span><b>1 240</b><small>Socios al día</small></div>
+          <div class="stat"><span>Votos emitidos</span><b id="adminVotes">0</b><small id="adminVotesSub">0% de participación</small></div>
+          <div class="stat"><span>Estado</span><b style="color:var(--green-600)">Abierto</b><small>Hasta el 20 de diciembre</small></div>
+        </div>
+
+        <div class="admin-grid">
+          <div class="card results-card">
+            <h3>Avance por lista</h3>
+            <p class="sub">Conteo parcial en tiempo real</p>
+            <div id="adminBars"></div>
+          </div>
+          <div class="card results-card">
+            <h3>Participación reciente</h3>
+            <p class="sub">Últimos movimientos de la demo</p>
+            <ul class="admin-list" id="adminLog"></ul>
+            <button class="btn btn-ghost btn-block" type="button" style="margin-top:14px" onclick="resetDemo()">Reiniciar datos de la demo</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer-demo">
+    <b>COOPAC-DAC</b> · Cooperativa de Ahorro y Crédito del Hospital Daniel A. Carrión Ltda. · Huancayo
+    <br />Demo de sistema de votaciones creada por <b>InfoTec</b> · Datos ficticios
+  </footer>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ============ Datos de la demo ============ */
+  var ELECTION = {
+    title: "Junta Directiva 2026 – 2029",
+    period: "2026 – 2029",
+    close: "20 de diciembre de 2026",
+    members: 1240
+  };
+
+  var LISTS = [
+    {
+      id: "A",
+      name: "Renovación y Confianza",
+      slogan: "Cuentas claras, tasas justas y atención cercana al socio.",
+      president: "María Elena Quispe Huamán",
+      role: "Presidenta",
+      team: [
+        { role: "Presidente", name: "María Elena Quispe Huamán" },
+        { role: "Vicepresidente", name: "Jorge Luis Ticse Rojas" },
+        { role: "Secretaria", name: "Abg. Rosa Melva Ccahuana Pérez" },
+        { role: "Tesorero", name: "CPC. Percy Aníbal Sedano Flores" }
+      ],
+      plans: "Digitalizar la atención, publicar estados financieros cada trimestre y crear una línea de crédito para socios del sector salud.",
+      base: 268
+    },
+    {
+      id: "B",
+      name: "Unidad Cooperativa",
+      slogan: "Experiencia que suma, participación que crece.",
+      president: "Walther Rolando Muñoz Gaspar",
+      role: "Presidente",
+      team: [
+        { role: "Presidente", name: "Walther Rolando Muñoz Gaspar" },
+        { role: "Vicepresidenta", name: "Lic. Nelly Margot Apolinario Vera" },
+        { role: "Secretario", name: "Sr. Fredy Alcides Baldeón Soto" },
+        { role: "Tesorera", name: "CPC. Judith Pamela Orihuela Ríos" }
+      ],
+      plans: "Fortalecer la educación financiera, ampliar el horario de atención y crear un fondo de ayuda mutual para los socios.",
+      base: 214
+    },
+    {
+      id: "C",
+      name: "Gestión con Resultados",
+      slogan: "Más ahorro para el socio, más transparencia en la gestión.",
+      president: "Econ. Carlos Alberto Yupanqui Rojas",
+      role: "Presidente",
+      team: [
+        { role: "Presidente", name: "Econ. Carlos Alberto Yupanqui Rojas" },
+        { role: "Vicepresidenta", name: "Sra. Elizabeth Solano Chávez" },
+        { role: "Secretario", name: "Ing. Miguel Ángel Cárdenas Paucar" },
+        { role: "Tesorero", name: "CPC. Rubén Darío Hurtado Mena" }
+      ],
+      plans: "Subir la tasa de ahorro, lanzar la app del socio y abrir una agencia en El Tambo durante el primer año.",
+      base: 156
+    }
+  ];
+
+  var USERS = {
+    "45678123": {
+      password: "123456",
+      name: "Juan Carlos Yupanqui Rojas",
+      dni: "45678123",
+      socio: "SOC-01845",
+      role: "socio"
+    },
+    "20486109": {
+      password: "admin2026",
+      name: "Giuliana Maricela Morales Canchuricra",
+      dni: "20486109",
+      socio: "COMITÉ-01",
+      role: "admin"
+    }
+  };
+
+  var KEY = "coopac_dac_demo_v1";
+
+  var state = {
+    user: null,
+    step: 1,
+    choice: null,
+    view: "vote",
+    data: null
+  };
+
+  /* ============ Persistencia ============ */
+  function defaultData() {
+    var votes = {};
+    LISTS.forEach(function (l) { votes[l.id] = l.base; });
+    return { votes: votes, voted: false, receipt: null, log: seedLog() };
+  }
+
+  function seedLog() {
+    return [
+      { name: "Socio SOC-01208", time: "Hoy, 09:12", state: "ok" },
+      { name: "Socio SOC-00451", time: "Hoy, 09:05", state: "ok" },
+      { name: "Socio SOC-00987", time: "Hoy, 08:58", state: "wait" },
+      { name: "Socio SOC-00112", time: "Hoy, 08:41", state: "ok" },
+      { name: "Socio SOC-00763", time: "Ayer, 18:20", state: "ok" },
+      { name: "Socio SOC-00504", time: "Ayer, 17:47", state: "off" }
+    ];
+  }
+
+  function loadData() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.votes) return parsed;
+      }
+    } catch (e) {}
+    return defaultData();
+  }
+
+  function saveData() {
+    try { localStorage.setItem(KEY, JSON.stringify(state.data)); } catch (e) {}
+  }
+
+  function resetDemo() {
+    state.data = defaultData();
+    state.user = null;
+    state.choice = null;
+    state.step = 1;
+    state.view = "vote";
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    saveData();
+    document.getElementById("screenLogin").classList.remove("hidden");
+    document.getElementById("screenApp").classList.add("hidden");
+    document.getElementById("loginForm").reset();
+    document.getElementById("loginError").classList.remove("show");
+    toast("Demo reiniciada. Ya puedes votar otra vez.");
+  }
+
+  /* ============ Utilidades ============ */
+  function toast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+
+  function initials(name) {
+    var parts = name.replace(/^(Lic\.|CPC\.|Abg\.|Ing\.|Econ\.|Sra\.|Sr\.)\s*/i, "").trim().split(/\s+/);
+    return (parts[0] ? parts[0][0] : "") + (parts[1] ? parts[1][0] : "");
+  }
+
+  function nowText() {
+    var d = new Date();
+    var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+    return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() +
+      " · " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function receiptCode() {
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var out = "DAC-";
+    for (var i = 0; i < 4; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    out += "-";
+    for (var j = 0; j < 4; j++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
+  }
+
+  /* ============ Login ============ */
+  document.getElementById("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var dni = document.getElementById("dni").value.trim();
+    var clave = document.getElementById("clave").value;
+    var err = document.getElementById("loginError");
+
+    if (!dni || !clave) {
+      err.textContent = "Ingresa tu DNI y tu clave para continuar.";
+      err.classList.add("show");
+      return;
+    }
+
+    var found = USERS[dni];
+    if (!found || found.password !== clave) {
+      err.textContent = "DNI o clave incorrectos. Usa los datos de prueba que aparecen arriba.";
+      err.classList.add("show");
+      return;
+    }
+
+    err.classList.remove("show");
+    login(found);
+  });
+
+  document.getElementById("peekBtn").addEventListener("click", function () {
+    var input = document.getElementById("clave");
+    input.type = input.type === "password" ? "text" : "password";
+  });
+
+  function login(user) {
+    state.user = user;
+    state.data = loadData();
+    document.getElementById("screenLogin").classList.add("hidden");
+    document.getElementById("screenApp").classList.remove("hidden");
+    window.scrollTo(0, 0);
+
+    document.getElementById("userName").textContent = user.name;
+    document.getElementById("userRole").textContent = user.role === "admin" ? "Comité Electoral" : "Socio habilitado · " + user.socio;
+    document.getElementById("userAvatar").textContent = initials(user.name).toUpperCase();
+
+    if (user.role === "admin") {
+      document.getElementById("stepsNav").classList.add("hidden");
+      document.getElementById("headSub").textContent = "Panel administrativo";
+      document.getElementById("adminVotes").textContent = totalVotes();
+      renderAdmin();
+      showView("admin");
+      return;
+    }
+
+    document.getElementById("stepsNav").classList.remove("hidden");
+    document.getElementById("headSub").textContent = "Elecciones 2026";
+    document.getElementById("chkName").textContent = user.name;
+    document.getElementById("chkDni").textContent = user.dni;
+    document.getElementById("chkSocio").textContent = user.socio;
+
+    if (state.data.voted) {
+      document.getElementById("chkVote").textContent = "Voto emitido";
+      document.getElementById("chkVote").style.color = "var(--green-600)";
+      document.getElementById("startVoteBtn").disabled = true;
+      document.getElementById("startVoteBtn").textContent = "Ya registraste tu voto";
+      renderReceipt(state.data.receipt);
+      goStep(4);
+    } else {
+      document.getElementById("chkVote").textContent = "Ninguno";
+      document.getElementById("chkVote").style.color = "";
+      document.getElementById("startVoteBtn").disabled = false;
+      goStep(1);
+    }
+    showView("vote");
+  }
+
+  function logout() {
+    state.user = null;
+    state.choice = null;
+    state.step = 1;
+    state.view = "vote";
+    document.getElementById("screenApp").classList.add("hidden");
+    document.getElementById("screenLogin").classList.remove("hidden");
+    document.getElementById("loginForm").reset();
+    window.scrollTo(0, 0);
+  }
+
+  /* ============ Vistas ============ */
+  function showView(name) {
+    state.view = name;
+    ["step1", "step2", "step3", "step4", "resultsView", "adminView"].forEach(function (id) {
+      document.getElementById(id).classList.add("hidden");
+    });
+    if (name === "vote") {
+      document.getElementById("stepsNav").classList.remove("hidden");
+      document.getElementById("step" + state.step).classList.remove("hidden");
+    } else if (name === "results") {
+      document.getElementById("resultsView").classList.remove("hidden");
+      document.getElementById("stepsNav").classList.add("hidden");
+      renderResults();
+    } else if (name === "admin") {
+      document.getElementById("adminView").classList.remove("hidden");
+      document.getElementById("stepsNav").classList.add("hidden");
+      renderAdmin();
+    }
+  }
+
+  function goStep(n) {
+    if (state.step === 4 && n !== 4) return;
+    state.step = n;
+    updateSteps();
+    showView("vote");
+    if (n === 2) {
+      renderCandidates();
+      document.getElementById("toConfirmBtn").disabled = !state.choice;
+    }
+    if (n === 3) renderSummary();
+    window.scrollTo(0, 0);
+  }
+
+  function updateSteps() {
+    document.querySelectorAll("#stepsNav .step").forEach(function (el) {
+      var n = parseInt(el.getAttribute("data-step"), 10);
+      el.classList.toggle("active", n === state.step);
+      el.classList.toggle("done", n < state.step);
+    });
+  }
+
+  /* ============ Cédula ============ */
+  function renderCandidates() {
+    var host = document.getElementById("candidatesList");
+    host.innerHTML = LISTS.map(function (l) {
+      var selected = state.choice === l.id ? " selected" : "";
+      var team = l.team.slice(1).map(function (m) {
+        return "<span>" + m.role + ": " + m.name + "</span>";
+      }).join("");
+      return (
+        '<article class="cand' + selected + '" data-id="' + l.id + '" role="radio" tabindex="0" aria-checked="' + (state.choice === l.id) + '">' +
+          '<div class="cand-photo">' + l.id + '</div>' +
+          '<div class="cand-body">' +
+            '<h3>Lista ' + l.id + ' · ' + l.name + '</h3>' +
+            '<div class="cand-slogan">' + l.slogan + '</div>' +
+            '<div class="cand-team"><span style="background:var(--green-100);border-color:#bfe0cb;color:var(--green-700);font-weight:700">' +
+              l.role + ': ' + l.president + '</span>' + team + '</div>' +
+          '</div>' +
+          '<span class="cand-radio" aria-hidden="true"></span>' +
+        '</article>'
+      );
+    }).join("");
+
+    host.querySelectorAll(".cand").forEach(function (el) {
+      var select = function () {
+        state.choice = el.getAttribute("data-id");
+        renderCandidates();
+        document.getElementById("toConfirmBtn").disabled = false;
+        toast("Elegiste la lista " + state.choice + ". Revisa y confirma.");
+      };
+      el.addEventListener("click", select);
+      el.addEventListener("keydown", function (e) {
+        if (e.key === " " || e.key === "Enter") { e.preventDefault(); select(); }
+      });
+    });
+  }
+
+  /* ============ Confirmación ============ */
+  function renderSummary() {
+    var list = LISTS.filter(function (l) { return l.id === state.choice; })[0];
+    if (!list) { goStep(2); return; }
+    var members = list.team.map(function (m) {
+      return '<div><span>' + m.role + '</span><b>' + m.name + '</b></div>';
+    }).join("");
+
+    document.getElementById("summaryPlan").innerHTML =
+      '<div class="tag">Tu elección · Lista ' + list.id + '</div>' +
+      '<h3>' + list.name + '</h3>' +
+      '<p>' + list.plans + '</p>' +
+      '<div class="summary-members">' + members + '</div>';
+
+    document.getElementById("confirmName").textContent = state.user ? state.user.name : "el socio";
+    document.getElementById("confirmCheck").checked = false;
+    document.getElementById("emitBtn").disabled = true;
+    updateSteps();
+  }
+
+  /* ============ Emitir voto ============ */
+  function emitVote() {
+    if (!state.choice || !state.user) return;
+
+    state.data.votes[state.choice] = (state.data.votes[state.choice] || 0) + 1;
+    var receipt = {
+      code: receiptCode(),
+      date: nowText(),
+      list: state.choice,
+      listName: LISTS.filter(function (l) { return l.id === state.choice; })[0].name,
+      socio: state.user.socio
+    };
+    state.data.receipt = receipt;
+    state.data.voted = true;
+
+    var d = new Date();
+    var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+    state.data.log.unshift({
+      name: "Socio " + state.user.socio,
+      time: "Ahora · " + pad(d.getHours()) + ":" + pad(d.getMinutes()),
+      state: "ok"
+    });
+    if (state.data.log.length > 8) state.data.log.pop();
+    saveData();
+
+    renderReceipt(receipt);
+    document.getElementById("chkVote").textContent = "Voto emitido";
+    document.getElementById("chkVote").style.color = "var(--green-600)";
+    document.getElementById("startVoteBtn").disabled = true;
+    document.getElementById("startVoteBtn").textContent = "Ya registraste tu voto";
+    goStep(4);
+    toast("Voto registrado. Tu código: " + receipt.code);
+  }
+
+  function renderReceipt(receipt) {
+    var host = document.getElementById("receipt");
+    if (!receipt) { host.innerHTML = ""; return; }
+    host.innerHTML =
+      '<div class="receipt-head">Comprobante de votación</div>' +
+      '<div class="receipt-rows">' +
+        '<div class="receipt-row"><span>Código</span><b>' + receipt.code + '</b></div>' +
+        '<div class="receipt-row"><span>Fecha y hora</span><b>' + receipt.date + '</b></div>' +
+        '<div class="receipt-row"><span>Proceso</span><b>Junta Directiva 2026 – 2029</b></div>' +
+        '<div class="receipt-row"><span>Socio</span><b>' + receipt.socio + '</b></div>' +
+        '<div class="receipt-row"><span>Estado</span><b style="color:#0f7b43">VÁLIDO</b></div>' +
+      '</div>';
+  }
+
+  /* ============ Resultados ============ */
+  function totalVotes() {
+    return LISTS.reduce(function (acc, l) { return acc + (state.data.votes[l.id] || 0); }, 0);
+  }
+
+  function listPct(id) {
+    var total = totalVotes();
+    if (!total) return 0;
+    return (state.data.votes[id] || 0) / total * 100;
+  }
+
+  function sortedLists() {
+    return LISTS.slice().sort(function (a, b) {
+      return (state.data.votes[b.id] || 0) - (state.data.votes[a.id] || 0);
+    });
+  }
+
+  function showResults() {
+    showView("results");
+    window.scrollTo(0, 0);
+  }
+  function hideResults() {
+    showView("vote");
+    if (state.data.voted) state.step = 4;
+    updateSteps();
+    window.scrollTo(0, 0);
+  }
+
+  function renderResults() {
+    var total = totalVotes();
+    var pct = (total / ELECTION.members * 100).toFixed(1);
+    document.getElementById("statTotal").textContent = total;
+    document.getElementById("statPct").textContent = pct + "%";
+    document.getElementById("resultsUpdated").textContent = "Actualizado " + nowText();
+
+    var html = sortedLists().map(function (l, i) {
+      var count = state.data.votes[l.id] || 0;
+      var p = listPct(l.id);
+      return (
+        '<div class="bar-row' + (i === 0 ? " lead" : "") + '">' +
+          '<div class="bar-label">' +
+            '<b>Lista ' + l.id + ' · ' + l.name + '</b>' +
+            '<span class="pct">' + p.toFixed(1) + '%</span>' +
+          '</div>' +
+          '<div class="bar-track"><div class="bar-fill" data-w="' + p.toFixed(1) + '"></div></div>' +
+          '<div class="bar-meta">' + count + ' votos · ' + l.president + '</div>' +
+        '</div>'
+      );
+    }).join("");
+    document.getElementById("bars").innerHTML = html;
+
+    var shares = sortedLists().map(function (l) {
+      return '<div class="bar-row">' +
+        '<div class="bar-label"><b>Lista ' + l.id + '</b><span class="pct">' + (state.data.votes[l.id] || 0) + '</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" data-w="' + listPct(l.id).toFixed(1) + '"></div></div>' +
+      '</div>';
+    }).join("");
+    document.getElementById("adminBars").innerHTML = shares;
+
+    document.getElementById("adminVotes").textContent = total;
+    document.getElementById("adminVotesSub").textContent = pct + "% de participación";
+
+    document.getElementById("adminLog").innerHTML = state.data.log.map(function (item) {
+      var label = item.state === "ok" ? "Votó" : item.state === "wait" ? "En proceso" : "No ingresó";
+      var cls = item.state === "ok" ? "" : item.state;
+      return '<li><div class="who"><i class="' + cls + '"></i><div><b>' + item.name + '</b><br /><span style="color:var(--muted);font-size:11px">' + item.time + '</span></div></div>' +
+        '<span class="state ' + (item.state === "ok" ? "" : item.state === "wait" ? "wait" : "off") + '">' + label + '</span></li>';
+    }).join("");
+
+    setTimeout(function () {
+      document.querySelectorAll(".bar-fill").forEach(function (el) {
+        el.style.width = el.getAttribute("data-w") + "%";
+      });
+    }, 60);
+  }
+
+  function renderAdmin() {
+    renderResults();
+  }
+
+  /* ============ Init ============ */
+  state.data = loadData();
+  updateSteps();
+</script>
+</body>
+</html>

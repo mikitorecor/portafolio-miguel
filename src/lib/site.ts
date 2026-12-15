@@ -135,6 +135,35 @@ export const PROJECTS = [
     imageAlt:
       "Portada de la web Peruvian Tours con una vista de Machu Picchu y el título Viaje a cada rincón del Perú",
   },
+  {
+    id: "coopac-dac",
+    client: "COOPAC-DAC",
+    category: "Cooperativa",
+    type: "negocios" as ProjectType,
+    title: "Sistema de votaciones en línea para la Junta Directiva",
+    summary:
+      "Una cooperativa de Huancayo necesitaba elegir a su Junta Directiva sin filas, sin papeletas de papel y con un conteo confiable.",
+    challenge:
+      "La asamblea se hacía en una sola oficina y muchos socios no podían acercarse a votar. El conteo era manual, tardaba horas y siempre quedaban dudas sobre la transparencia.",
+    solution:
+      "Diseñé un sistema de votación con ingreso por DNI y clave, cédula con las listas y sus planes de trabajo, comprobante con código único y un panel para el comité electoral con la participación en vivo.",
+    metrics: [
+      { value: "1 240", label: "socios habilitados" },
+      { value: "1 min", label: "para emitir el voto" },
+    ],
+    benefits: [
+      "Ingreso con DNI y clave",
+      "Un voto por socio",
+      "Comprobante con código",
+      "Panel de resultados",
+    ],
+    delivery: "2 semanas",
+    domain: "coopac-dac.pe",
+    demoUrl: "/demo/coopac-dac/index.html",
+    image: "/coopac-dac.png",
+    imageAlt:
+      "Cédula de votación de la demo COOPAC-DAC con tres listas, el logo de la cooperativa y el aviso de que es una demo",
+  },
 ] as const;
 
 export type Project = (typeof PROJECTS)[number];
